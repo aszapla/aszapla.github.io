@@ -17,6 +17,7 @@ main{padding-block:26px 48px}.panel{background:#fff;border:1px solid var(--line)
 .results-head{margin-bottom:10px}.cards{display:grid;gap:11px}.course{border:1px solid var(--line);border-radius:12px;padding:15px}.course h3{margin:8px 0 5px;font-size:1.09rem;overflow-wrap:anywhere}.course p{overflow-wrap:anywhere}.chips{display:flex;gap:5px;flex-wrap:wrap}.chip{padding:3px 8px;border-radius:6px;background:#eaf1fc;color:#163c78;font-size:.82rem;font-weight:650}.chip.type{color:#145c53;background:#e4f4ef}.course-meta{margin-top:8px;color:var(--muted);font-size:.9rem}.course-link{display:inline-block;margin-top:8px;font-size:.9rem;font-weight:700}.pager{justify-content:center;margin-top:17px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.stat strong{display:block;font-size:2rem;color:#153f8e}.stat span{color:var(--muted);font-size:.9rem}.groups{display:grid;gap:15px}.bar-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;margin-top:10px;font-size:.9rem}.bar{height:7px;background:#e9eff8;border-radius:6px;grid-column:1/-1;overflow:hidden}.bar i{display:block;height:100%;background:#356bc7;border-radius:6px}.dash-map{margin-bottom:16px}.dashboard p.small,.map-panel p.small{margin-top:6px}footer{border-top:1px solid var(--line);padding-block:18px 26px;color:var(--muted)}
 @media(max-width:1000px){.fields{grid-template-columns:repeat(4,minmax(0,1fr))}.field.search{grid-column:1/-1}}@media(max-width:760px){.layout{grid-template-columns:1fr}.fields,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.top{min-height:64px}}@media(max-width:370px){.fields{grid-template-columns:1fr}nav a{padding:6px}}
+.atlas-supplement{margin:0 0 16px;padding:13px;border:1px solid #b8d7d4;border-radius:12px;background:#eff8f7}.atlas-supplement>p{margin:5px 0 10px}.atlas-supplement .course{background:#fff}.atlas-supplement .course p+p{margin-top:5px}.atlas-supplement .source-links{display:flex;flex-wrap:wrap;gap:8px 14px}
 </style>
 </head>
 <body>
@@ -38,7 +39,20 @@ main{padding-block:26px 48px}.panel{background:#fff;border:1px solid var(--line)
   </section>
   <div id="catalog" class="layout">
     <div id="catalog-map"></div>
-    <section class="panel" aria-labelledby="results-title"><div class="row-head results-head"><h2 id="results-title">Oferta formativa</h2><span id="results-count" class="small muted"></span></div><div id="cards" class="cards"></div><div class="pager" id="pager"><button class="button" type="button" id="previous">Anterior</button><span id="page-label" class="small"></span><button class="button" type="button" id="next">Siguiente</button></div></section>
+    <section class="panel" aria-labelledby="results-title"><div class="row-head results-head"><h2 id="results-title">Oferta formativa</h2><span id="results-count" class="small muted"></span></div><section class="atlas-supplement" id="aportaciones" aria-labelledby="aportaciones-title">
+  <h3 id="aportaciones-title">Aportación verificada posterior al estudio</h3>
+  <p class="small muted">1 aportación adicional. No se incluye en las 1.068 fichas ni en las estadísticas del inventario de Gaia-X España.</p>
+  <article class="course">
+    <div class="chips"><span class="chip type">Grado</span><span class="chip">Ciencia de datos y Big Data</span></div>
+    <h4 style="margin:0">Grado en Inteligencia y Analítica de Negocios (BIA)</h4>
+    <p class="muted small">Universitat de València · Facultat d’Economia</p>
+    <p class="course-meta">Comunitat Valenciana · Presencial · 240 ECTS · 4 cursos</p>
+    <p class="small">Combina estadística, programación y análisis de datos con gestión empresarial. Incluye minería de datos y previsión aplicadas a decisiones de negocio.</p>
+    <p class="muted small">Docencia: castellano, valenciano e inglés · RUCT 2503885</p>
+    <p class="source-links"><a class="course-link" href="https://www.uv.es/uvweb/universidad/es/estudios-grado/oferta-grados/oferta-grados/grado-inteligencia-analitica-negocios-1285846094474/Titulacio.html?id=1286071147012&amp;plantilla=UV/Page/TPGDetaill">Ficha oficial de la Universitat de València</a><a class="course-link" href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2020-9662">Plan de estudios en el BOE</a></p>
+  </article>
+</section>
+    <div id="cards" class="cards"></div><div class="pager" id="pager"><button class="button" type="button" id="previous">Anterior</button><span id="page-label" class="small"></span><button class="button" type="button" id="next">Siguiente</button></div></section>
   </div>
   <section id="dashboard" class="dashboard" aria-label="Cuadro de mando" hidden>
     <div id="stats" class="stats"></div>
@@ -220,9 +234,14 @@ function renderDashboard(rows) {
   renderBars('block-bars',counts(rows,row=>[row.block]));
   renderBars('mode-bars',counts(rows,row=>row.modes));
 }
+const supplementSearch = fold('Grado en Inteligencia y Analítica de Negocios BIA Business Intelligence and Analytics Universitat Universidad de València Facultat Facultad de Economía Ciencia de datos y Big Data 2503885');
 function render() {
   const [query,region,topic,type,mode] = filterIds.map(id=>$(id).value);
   const words = fold(query).split(/\s+/).filter(Boolean);
+  const supplementMatches = (!region || region==='VC') && (!topic || topic==='DS') &&
+    (!type || type==='Grado') && (!mode || mode==='Presencial') &&
+    words.every(word=>supplementSearch.includes(word));
+  $('aportaciones').hidden = !supplementMatches;
   const candidates = data.filter(row=>
     (!topic||row.topics.includes(topic)) && (!type||row.type===type) &&
     (!mode||row.modes.includes(mode)) && words.every(word=>row.search.includes(word))
@@ -234,9 +253,9 @@ function render() {
   const offset = (state.page-1)*pageSize;
   const message = es.format(total) + (total===1?' ficha':' fichas');
   $('filter-summary').textContent=message + (region ? ' · '+regions[region] : '');
-  $('results-count').textContent=total ? es.format(offset+1)+'–'+es.format(Math.min(offset+pageSize,total))+' de '+es.format(total) : 'Sin resultados';
+  $('results-count').textContent=total ? es.format(offset+1)+'–'+es.format(Math.min(offset+pageSize,total))+' de '+es.format(total)+' del inventario' : 'Sin resultados en el inventario';
   const cards = rows.slice(offset,offset+pageSize).map(renderCourse);
-  $('cards').replaceChildren(...(cards.length ? cards : [node('p','muted','Prueba con otros términos o quita algún filtro.')]));
+  $('cards').replaceChildren(...(cards.length ? cards : supplementMatches ? [] : [node('p','muted','Prueba con otros términos o quita algún filtro.')]));
   $('pager').hidden = pages <= 1;
   $('previous').disabled=state.page===1;
   $('next').disabled=state.page>=pages;
